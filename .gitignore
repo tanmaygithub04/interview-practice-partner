@@ -20,7 +20,6 @@ ENV/
 
 # Data
 data/interviews/*.json
-data/audio_cache/*.mp3
 
 # OS
 .DS_Store

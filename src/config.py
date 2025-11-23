@@ -14,8 +14,8 @@ class Config:
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
     
     # Gemini Settings
-    GEMINI_MODEL = "gemini-1.5-flash"  # Fast for conversational flow
-    GEMINI_FEEDBACK_MODEL = "gemini-1.5-pro"  # More thorough for feedback
+    GEMINI_MODEL = "gemini-2.0-flash"  # Fast for conversational flow
+    GEMINI_FEEDBACK_MODEL = "gemini-2.0-flash"  # More thorough for feedback
     GEMINI_TEMPERATURE = 0.7
     GEMINI_MAX_TOKENS = 2048
     
@@ -26,10 +26,15 @@ class Config:
     
     # Interview Roles
     INTERVIEW_ROLES = {
-        "sales": "Sales Representative",
         "engineer": "Software Engineer",
-        "retail": "Retail Associate",
-        "behavioral": "General Behavioral Interview"
+        "behavioral": "Behavioral Interview"
+    }
+    
+    # Difficulty Levels
+    DIFFICULTY_LEVELS = {
+        "easy": "Easy - More guidance and simpler questions",
+        "medium": "Medium - Balanced difficulty",
+        "hard": "Hard - Complex questions with minimal help"
     }
     
     # Voice Settings
@@ -47,8 +52,8 @@ class Config:
     GUARDRAILS_CONFIG_PATH = "config/guardrails"
     
     # UI Settings
-    PAGE_TITLE = "🎤 Interview Practice Partner"
-    PAGE_ICON = "🎤"
+    PAGE_TITLE = "Interview Practice Partner"
+    PAGE_ICON = "💼"  # Professional briefcase icon
     LAYOUT = "wide"
     
     @classmethod

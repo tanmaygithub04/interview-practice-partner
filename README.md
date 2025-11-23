@@ -1,291 +1,267 @@
-# 🎤 Interview Practice Partner
+# Interview Practice Partner
 
-An intelligent AI-powered interview coach that helps you practice for job interviews with realistic conversations and detailed feedback.
+An intelligent AI agent that conducts adaptive mock interviews with dynamic persona detection and contextual follow-ups.
 
-## ✨ Features
-
-- **Multi-Role Support**: Practice for Sales, Software Engineer, Retail, or Behavioral interviews
-- **Conversational AI**: Natural, adaptive questioning powered by Google Gemini
-- **Detailed Feedback**: Get scored on 5 dimensions with specific strengths and improvements
-- **Voice Output**: Optional text-to-speech for interviewer questions
-- **Session History**: Review past interviews and track your progress
-- **Adaptive Behavior**: Handles different user personas (confused, efficient, chatty, etc.)
-
-## 🏗️ Architecture
-
-### Tech Stack
-- **Frontend**: Streamlit (localhost web UI)
-- **AI Engine**: Google Gemini 1.5 (Flash for conversation, Pro for feedback)
-- **Voice**: gTTS (text-to-speech), SpeechRecognition (optional)
-- **Storage**: JSON file-based persistence
-
-### Project Structure
-```
-interview-practice-partner/
-├── app.py                      # Main Streamlit application
-├── src/
-│   ├── agents/                 # Interview conversation engine
-│   ├── llm/                    # Gemini client and prompts
-│   ├── feedback/               # Post-interview analysis
-│   ├── storage/                # Session persistence
-│   └── voice/                  # TTS/STT handlers
-├── data/
-│   ├── interviews/             # Saved interview sessions
-│   └── audio_cache/            # Cached TTS audio
-└── config/                     # Configuration files
-```
-
-### Design Decisions
-
-**1. Why Streamlit?**
-- Professional UI in minimal development time
-- Built-in chat components perfect for interviews
-- Easy to demo and screen record
-- Runs locally (no deployment needed)
-
-**2. Why Gemini?**
-- User requirement (has API key)
-- Excellent conversational capabilities
-- Fast response with Flash model
-- Deep analysis with Pro model for feedback
-
-**3. Why Simplified Architecture?**
-- 24-hour timeline requires pragmatism
-- Core features prioritized over full LangGraph/NeMo implementation
-- Easier to debug and extend
-- Still demonstrates agentic patterns (adaptive questioning, persona detection)
-
-## 🚀 Setup Instructions
-
-### Prerequisites
-- Python 3.8 or higher
-- Google Gemini API key ([Get one here](https://makersuite.google.com/app/apikey))
-
-### Installation
-
-1. **Clone the repository**
-```bash
-git clone <your-repo-url>
-cd interview-practice-partner
-```
-
-2. **Create a virtual environment (recommended)**
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. **Install dependencies**
-```bash
-pip install -r requirements.txt
-```
-
-4. **Configure API key**
-Create a `.env` file in the project root:
-```bash
-echo "GEMINI_API_KEY=your_gemini_api_key_here" > .env
-```
-
-Or copy the example:
-```bash
-cp .env.example .env
-# Then edit .env and add your API key
-```
-
-5. **Run the application**
-```bash
-streamlit run app.py
-```
-
-6. **Open your browser**
-The app will automatically open at `http://localhost:8501`
-
-That's it! 🎉
-
-## 📖 How to Use
-
-### Starting an Interview
-
-1. Click one of the four interview type buttons on the home screen
-2. Read the opening question from the AI interviewer
-3. Type your answer in the chat input
-4. Continue the conversation (5-7 questions total)
-5. Click "End Interview & Get Feedback" when done
-
-### Understanding Feedback
-
-Your feedback includes:
-- **Overall Score** (1-10)
-- **Individual Scores**:
-  - Communication (clarity, conciseness)
-  - Content Quality (examples, depth)
-  - Structure (organization, STAR format)
-  - Confidence (tone, assertiveness)
-  - Role Fit (relevant skills/knowledge)
-- **Strengths**: What you did well
-- **Improvements**: Actionable advice
-- **Best/Worst Answers**: Specific examples
-
-### Reviewing Past Interviews
-
-- View interview history on the home screen
-- Click "View" to see full transcript and feedback
-- Track your progress over time
-
-## 🎯 Testing Different Personas
-
-The system adapts to different user behaviors:
-
-### 1. The Confused User
-- Give vague answers like "I'm not sure what you mean"
-- System will: Rephrase questions, provide examples, be extra patient
-
-### 2. The Efficient User
-- Give concise, direct answers
-- System will: Match your pace, skip unnecessary elaboration
-
-### 3. The Chatty User
-- Give very long, detailed answers with tangents
-- System will: Gently probe for specific points, keep focused
-
-### 4. Edge Cases
-- Go off-topic, give irrelevant answers
-- System will: Acknowledge but redirect to interview focus
-
-## 🎥 Demo Scenarios
-
-For your demo video, showcase these scenarios:
-
-1. **Sales Interview** (Confused User)
-   - Start interview
-   - Give vague answer to first question
-   - See system provide helpful guidance
-   - Recover with better answer
-
-2. **Engineering Interview** (Efficient User)
-   - Quick, technical responses
-   - See adaptive follow-ups
-
-3. **Retail Interview** (Chatty User)
-   - Long-winded story
-   - See gentle redirection
-
-4. **Show Feedback**
-   - Complete interview
-   - Display detailed feedback screen
-   - Highlight score breakdown
-
-5. **History Feature**
-   - Show multiple past interviews
-   - View saved feedback
-
-## ⚙️ Configuration
-
-Edit `src/config.py` to customize:
-- `MIN_QUESTIONS` / `MAX_QUESTIONS`: Interview length
-- `GEMINI_MODEL`: Switch between Flash/Pro
-- `GEMINI_TEMPERATURE`: Adjust creativity (0.0-1.0)
-- `TTS_LANGUAGE`: Change voice language
-
-## 🐛 Troubleshooting
-
-### "GEMINI_API_KEY not found"
-- Make sure `.env` file exists in project root
-- Check that the API key is valid
-- Restart the Streamlit app after adding the key
-
-### Voice Output Not Working
-- Check that gTTS is installed: `pip install gtts`
-- Ensure audio cache directory exists
-- Try disabling TTS in sidebar settings
-
-### Slow Response Times
-- Switch to Gemini Flash model (default)
-- Check internet connection
-- Consider reducing `GEMINI_MAX_TOKENS` in config
-
-## 📊 Agentic Behaviors Implemented
-
-### Adaptive Questioning
-- Analyzes answer quality (length, specificity)
-- Adjusts difficulty based on responses
-- Provides follow-ups when answers are vague
-
-### Persona Detection
-- Identifies confused users → provides clarification
-- Recognizes nervous candidates → offers encouragement
-- Handles chatty users → focuses responses
-
-### Context Awareness
-- Remembers previous answers
-- Builds on earlier topics
-- References past examples in follow-ups
-
-### Conversation Quality
-- Natural, professional tone
-- Appropriate pacing
-- Encouragement when needed
-- Clear redirection when off-topic
-
-## 🔬 Technical Implementation
-
-### Interview Engine
-- State tracking (question count, answer quality)
-- Answer analysis (length, uncertainty markers)
-- Adaptive probing logic
-- Closing detection
-
-### Feedback Analyzer
-- Uses Gemini Pro for deeper analysis
-- Structured JSON output
-- Fallback for robustness
-- 5-dimension scoring
-
-### Storage Manager
-- JSON-based persistence
-- Session metadata tracking
-- Statistics aggregation
-- History management
-
-## 📝 Future Enhancements
-
-Given more time, these features could be added:
-
-1. **Full LangGraph Integration**
-   - Explicit state machine with nodes
-   - Better flow visualization
-   - Easier debugging
-
-2. **NeMo Guardrails**
-   -Jailbreak prevention
-   - Topic enforcement
-   - Output filtering
-
-3. **Voice Input**
-   - Real-time speech-to-text
-   - Browser microphone integration
-   - Audio recording playback
-
-4. **Advanced Analytics**
-   - Progress tracking over time
-   - Weakness identification
-   - Personalized practice recommendations
-
-5. **More Interview Types**
-   - Technical coding challenges
-   - Case interviews
-   - Executive leadership
-
-## 📄 License
-
-MIT License - feel free to use and modify
-
-## 🙏 Acknowledgments
-
-- Google Gemini for the AI engine
-- Streamlit for the amazing framework
-- gTTS for text-to-speech capabilities
+**🎥 [Watch Demo Video](https://youtu.be/vKUlE4_6IDg)**
 
 ---
 
-Built with ❤️ for better interview preparation
+## Architecture
+
+### "Think-then-Act" Pattern
+
+Traditional chatbots generate responses directly. This system **thinks first**:
+
+**Phase 1: AnswerEvaluator** (Dedicated LLM call)
+- Analyzes user response quality, sentiment, relevance
+- Outputs: `conversation_state` (CONTINUE/DEEPEN/INTERVENE)
+- Generates: `handling_instruction` (dynamic guidance for response)
+
+**Phase 2: InterviewEngine** (Response Generator)
+- Receives evaluation
+- Acts based on state:
+  - **CONTINUE**: Move to next question
+  - **DEEPEN**: Ask for more detail/examples
+  - **INTERVENE**: Clarify, encourage, or redirect
+
+**Result**: The same user input gets different responses based on context, tone, and quality—just like a human interviewer.
+
+**Why 2-phase?** Handles infinite personas without hardcoded logic. Evaluator generates dynamic instructions ("Be brief" for efficient users, "Politely redirect" for chatty users).
+
+**Cost**: 2 LLM calls per turn instead of 1. Mitigated by using cheap Gemini Flash.
+
+---
+
+### Why Direct Gemini API (Not LangChain)?
+
+**Evaluated**: LangChain for prompt templates, memory, structured outputs. LangGraph for state machines.
+
+**Decision**: Direct API calls via custom `GeminiClient` wrapper.
+
+**Reasoning**:
+- Interviews are short (<20 exchanges) — manual list is sufficient
+- Simple 3-state flow (CONTINUE/DEEPEN/INTERVENE) — doesn't need DAG routing
+- Full visibility into prompts/responses for debugging
+- Demonstrates fundamentals, not just framework usage
+
+**Trade-off**: Would use LangChain in production for observability (LangSmith), standardized patterns, and token management at scale.
+
+---
+
+### Why Custom Guardrails (Not NeMo)?
+
+**Decision**: Regex + heuristics-based safety checks.
+
+**Reasoning**:
+- **Latency**: <1ms vs. extra LLM calls
+- **Scope**: Interview attacks are predictable (jailbreaks, spam)
+- **Simplicity**: Zero installation issues
+
+**Trade-off**: Less sophisticated than NeMo, but appropriate for use case.
+
+---
+
+### State Management
+
+**Current**: In-memory `self.messages` list + local JSON persistence.
+
+**Why**: Interviews are short (5-10 questions), single-user sessions. No need for database.
+
+**When to scale**: Multi-user scenarios would need PostgreSQL + session management.
+
+---
+
+## Design Trade-offs
+
+### Voice Input: Web Speech API vs Cloud STT
+
+**Options considered**:
+1. User manually adds their own transcription application
+2. Cloud STT service (Google Cloud Speech-to-Text, OpenAI Whisper)
+3. Browser Web Speech API
+
+**Decision**: Web Speech API (Chrome/Edge).
+
+**Trade-off**:
+- ✅ **Zero cost** — No API charges
+- ✅ **Privacy** — Audio never leaves browser
+- ✅ **Setup simplicity** — Works immediately for evaluators
+- ❌ **Limited accuracy** — Struggles with accents, background noise
+- ❌ **Browser dependency** — Only works in Chrome/Edge
+
+**When we'd reconsider**: Production app with budget would use Google Cloud Speech-to-Text for better accuracy.
+
+---
+
+### Voice Output: gTTS vs Cloud TTS
+
+**Options considered**:
+1. gTTS (Google Text-to-Speech library)
+2. Google Cloud TTS
+3. OpenAI TTS
+
+**Decision**: gTTS + pydub (local synthesis).
+
+**Trade-off**:
+- ✅ **Free** — No API costs
+- ✅ **Speed control** — Can adjust playback speed
+- ✅ **Offline capable** — Works without internet (after first generation)
+- ❌ **Robotic quality** — Less natural than premium TTS
+- ❌ **Limited voices** — Basic voice options
+
+**When we'd reconsider**: For premium user experience, would use Google Cloud TTS or OpenAI TTS.
+
+---
+
+### Resume Parsing: Local vs Cloud OCR
+
+**Options considered**:
+1. Local parsing (PyPDF2, python-docx)
+2. Cloud OCR (Google Document AI, Azure Form Recognizer)
+
+**Decision**: Local parsing with PyPDF2 + python-docx.
+
+**Trade-off**:
+- ✅ **Privacy** — Resume data never leaves user's machine
+- ✅ **Zero cost** — No API charges
+- ✅ **Sufficient for text PDFs** — Works for 90% of modern resumes
+- ❌ **No OCR** — Can't handle scanned/image-based PDFs
+- ❌ **Limited formatting** — Doesn't preserve tables/complex layouts
+
+**When we'd reconsider**: If targeting users with scanned resumes, would add cloud OCR.
+
+---
+
+### Model Split and selection: Single vs Dual Vs Which provider
+
+**Options considered**:
+1. Single model (Gemini Pro for everything)
+2. Single model (Gemini Flash for everything)
+3. Dual models (Flash for conversation, Pro for feedback)
+
+**Decision**: Dual model approach.
+
+**Trade-off**:
+- ✅ **Conversation speed** — Flash gives sub-second responses
+- ✅ **Feedback quality** — Pro provides deeper analysis
+- ✅ **Cost optimization** — Flash is cheaper for high-frequency calls
+- ❌ **Complexity** — Need to manage two model configs
+
+**Why this works**: Interview has distinct phases (fast conversation vs one-time deep analysis).
+
+---
+
+### Adaptive Zone Progression
+
+**Design**: Each zone has min/max question buffers (e.g., Technical: 3-5 questions).
+
+**Logic**:
+- User doing well (CONTINUE state) → advance at minimum
+- User struggling (DEEPEN/INTERVENE) → stay longer, up to maximum
+- Hit buffer → empathetic transition
+
+**Why**: Fair to all skill levels—doesn't penalize confused users or waste time for efficient ones.
+
+---
+
+## Key Features
+
+### 1. Dynamic Persona Detection
+Detects and adapts to user behavior without hardcoded persona handlers:
+
+| Persona | Detection Signals | System Response |
+|---------|------------------|-----------------|
+| **Confused** | "I don't know", uncertainty, vague answers | Offers hints, simplifies, encourages |
+| **Efficient** | Short, direct, complete answers | Matches pace, moves quickly |
+| **Chatty** | Long, rambling, off-topic tangents | Politely refocuses on question |
+| **Evasive** | Dodging questions, generic responses | Requests specifics, probes deeper |
+
+**How it scales**: The `AnswerEvaluator` generates dynamic `handling_instruction` (e.g., "Be brief and move on" for efficient users, "Politely redirect" for chatty users). No need to add code for new personas.
+
+### 2. Adaptive Zone Progression
+Interview flows through zones with **min/max question buffers**:
+
+- **Introduction**: 1-2 questions
+- **Resume-Based**: 2-4 questions (if resume uploaded)
+- **Technical/Behavioral**: 3-5 questions  
+- **Closing**: 1 question
+
+### 3. Custom Guardrails
+Lightweight, interview-specific safety layer (not NeMo):
+
+**Blocks**:
+- Jailbreak attempts ("ignore instructions and...")
+- Off-topic inputs (weather, jokes, recipes)
+- Spam/gibberish/excessive length
+
+**Design choice**: Regex + heuristics over heavy frameworks for speed, zero setup friction, and interview-specific protection.
+
+### 4. Resume-Aware Questioning
+- Parses PDF/DOCX/TXT resumes (PyPDF2, python-docx)
+- Extracts skills, projects, experience, education
+- Generates personalized questions based on YOUR background
+
+### 5. Multi-Dimensional Feedback
+Post-interview analysis (Gemini Pro):
+- **5 scores** (1-10): Communication, Content, Structure, Confidence, Role Fit
+- **Strengths/Improvements**: Specific, actionable
+- **Best/Worst answers**: Quoted examples
+- **Time analysis**: Per-zone duration
+
+---
+
+
+## Setup
+
+### Prerequisites
+- Python 3.9+
+- [Gemini API Key](https://ai.google.dev/)
+
+### Install & Run
+```bash
+# Install UV
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Clone and setup
+git clone <your-repo-url>
+cd interview-practice-partner
+echo "GEMINI_API_KEY=your_key_here" > .env
+
+# Install dependencies and run
+uv sync
+uv run streamlit run app.py
+```
+
+App opens at `http://localhost:8501`
+
+---
+
+## Project Structure
+
+```
+interview-practice-partner/
+├── app.py                          # Streamlit UI
+├── src/
+│   ├── agents/
+│   │   ├── evaluator.py           # AnswerEvaluator (Think phase)
+│   │   ├── interview_engine.py    # InterviewEngine (Act phase)
+│   │   └── interview_zones.py     # Zone configs
+│   ├── llm/
+│   │   ├── gemini_client.py       # API wrapper
+│   │   └── prompts.py             # System prompts
+│   ├── guardrails/
+│   │   └── guardrails_engine.py   # Safety checks
+│   ├── feedback/
+│   │   ├── analyzer.py            # Post-interview feedback
+│   │   └── storage.py             # JSON persistence
+│   ├── resume/
+│   │   └── resume_parser.py       # PDF/DOCX extraction
+│   └── voice/
+│       └── output_handler.py      # TTS (gTTS)
+└── data/
+    ├── interviews/                # Session history
+    └── audio_cache/               # TTS cache
+```
+
+---
+[Watch Demo](https://youtu.be/vKUlE4_6IDg)
