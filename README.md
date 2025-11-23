@@ -45,19 +45,23 @@ Detects and adapts to user behavior without hardcoded persona handlers:
 
 **How it scales**: The `AnswerEvaluator` generates dynamic `handling_instruction` (e.g., "Be brief and move on" for efficient users, "Politely redirect" for chatty users). No need to add code for new personas.
 
-### 2. Adaptive Zone Progression
-Interview flows through zones with **min/max question buffers**:
-- **Introduction**: 1-2 questions
-- **Resume-Based**: 2-4 questions (if resume uploaded)
-- **Technical/Behavioral**: 3-5 questions  
-- **Closing**: 1 question
+### 2. Adaptive Zone Progression with Buffer
+
+**Design**: Each zone has min/max question buffers (e.g., Technical: 3-5 questions).
 
 **Logic**:
-- User doing well (CONTINUE state) → Advance at minimum
-- User struggling (DEEPEN/INTERVENE) → Stay longer, up to maximum
-- Hit buffer limit → Empathetic transition ("Let's switch gears...")
+- User doing well (CONTINUE state) → advance at minimum
+- User struggling (DEEPEN/INTERVENE) → stay longer, up to maximum
+- Hit buffer → empathetic transition
 
-**Why it matters**: Fair to all skill levels—doesn't penalize confused users or waste time for efficient ones.
+**Natural Follow-ups**:
+Instead of a rigid script, the system probes deeper based on your answers:
+- "Can you elaborate on that specific point?"
+- "How did you handle the trade-offs in that situation?"
+- "That's interesting—tell me more about the implementation."
+
+**Why**: Fair to all skill levels—doesn't penalize confused users or waste time for efficient ones. It mimics a real interviewer who digs deeper when they hear something interesting or vague.
+
 
 ### 3. Custom Guardrails Engine
 Lightweight, interview-specific safety layer (not NeMo):
@@ -95,7 +99,7 @@ Traditional chatbots generate responses directly. This system **thinks first**:
   - **DEEPEN**: Ask for more detail/examples
   - **INTERVENE**: Clarify, encourage, or redirect
 
-**Result**: The same user input gets different responses based on context, tone, and quality—just like a human interviewer.
+**Result**: The same user input gets different responses based on context, tone, and quality-just like a human interviewer.
 
 **Why 2-phase?** Handles infinite personas without hardcoded logic. Evaluator generates dynamic instructions ("Be brief" for efficient users, "Politely redirect" for chatty users).
 
@@ -110,15 +114,15 @@ Traditional chatbots generate responses directly. This system **thinks first**:
 **Decision**: Direct Gemini API calls via custom `GeminiClient` wrapper.
 
 **Why NOT LangChain**:
-- **Interviews are short** (<20 messages) — manual message list is sufficient
-- **Full debugging visibility** — can print exact prompts/responses
-- **Zero setup friction** — evaluators don't need to install langchain ecosystem
-- **Demonstrates fundamentals** — shows understanding of LLM patterns, not just framework usage
+- **Interviews are short** (<20 messages) - manual message list is sufficient
+- **Full debugging visibility** - can print exact prompts/responses
+- **Zero setup friction** - evaluators don't need to install langchain ecosystem
+- **Demonstrates fundamentals** - shows understanding of LLM patterns, not just framework usage
 
 **Why NOT LangGraph**:
-- **State machine is simple** — 3 states (CONTINUE/DEEPEN/INTERVENE), linear flow
-- **No complex branching** — interview is sequential, not a DAG
-- **Overkill for scope** — LangGraph shines for multi-agent systems with complex routing
+- **State machine is simple** - 3 states (CONTINUE/DEEPEN/INTERVENE), linear flow
+- **No complex branching** - interview is sequential, not a DAG
+- **Overkill for scope** - LangGraph shines for multi-agent systems with complex routing
 
 **Trade-off**: Would use LangChain in production for observability (LangSmith), standardized patterns, and token management at scale.
 
@@ -131,7 +135,7 @@ Traditional chatbots generate responses directly. This system **thinks first**:
 - **Scope**: Interview attacks are predictable (jailbreaks, spam)
 - **Simplicity**: Zero installation issues
 
-**Trade-off**: Less sophisticated than NeMo, but appropriate for use case.
+**Trade-off**: Less sophisticated than NeMo, but okay for smaller demo use case.
 
 ### 3. State Management: In-Memory vs Database
 
@@ -149,11 +153,11 @@ Traditional chatbots generate responses directly. This system **thinks first**:
 **Decision**: Web Speech API (Chrome/Edge).
 
 **Trade-off**:
-- ✅ **Zero cost** — No API charges
-- ✅ **Privacy** — Audio never leaves browser
-- ✅ **Setup simplicity** — Works immediately for evaluators
-- ❌ **Limited accuracy** — Struggles with accents, background noise
-- ❌ **Browser dependency** — Only works in Chrome/Edge
+- ✅ **Zero cost** - No API charges
+- ✅ **Privacy** - Audio never leaves browser
+- ✅ **Setup simplicity** - Works immediately for evaluators
+- ❌ **Limited accuracy** - Struggles with accents, background noise
+- ❌ **Browser dependency** - Only works in Chrome/Edge
 
 **When we'd reconsider**: Production app with budget would use Google Cloud Speech-to-Text for better accuracy.
 
@@ -162,10 +166,10 @@ Traditional chatbots generate responses directly. This system **thinks first**:
 **Decision**: gTTS + pydub (local synthesis).
 
 **Trade-off**:
-- ✅ **Free** — No API costs
-- ✅ **Speed control** — Can adjust playback speed
-- ✅ **Offline capable** — Works without internet (after first generation)
-- ❌ **Robotic quality** — Less natural than premium TTS
+- ✅ **Free** - No API costs
+- ✅ **Speed control** - Can adjust playback speed
+- ✅ **Offline capable** - Works without internet (after first generation)
+- ❌ **Robotic quality** - Less natural than premium TTS
 
 **When we'd reconsider**: For premium user experience, would use Google Cloud TTS or OpenAI TTS.
 
@@ -174,35 +178,13 @@ Traditional chatbots generate responses directly. This system **thinks first**:
 **Decision**: Local parsing with PyPDF2 + python-docx.
 
 **Trade-off**:
-- ✅ **Privacy** — Resume data never leaves user's machine
-- ✅ **Zero cost** — No API charges
-- ✅ **Sufficient for text PDFs** — Works for 90% of modern resumes
-- ❌ **No OCR** — Can't handle scanned/image-based PDFs
+- ✅ **Privacy** - Resume data never leaves user's machine
+- ✅ **Zero cost** - No API charges
+- ✅ **Sufficient for text PDFs** - Works for 90% of modern resumes
+- ❌ **No OCR** - Can't handle scanned/image-based PDFs
 
 **When we'd reconsider**: If targeting users with scanned resumes, would add cloud OCR.
 
-### 7. Model Split: Single vs Dual
-
-**Decision**: Dual model approach (Flash for conversation, Pro for feedback).
-
-**Trade-off**:
-- ✅ **Conversation speed** — Flash gives sub-second responses
-- ✅ **Feedback quality** — Pro provides deeper analysis
-- ✅ **Cost optimization** — Flash is cheaper for high-frequency calls
-- ❌ **Complexity** — Need to manage two model configs
-
-**Why this works**: Interview has distinct phases (fast conversation vs one-time deep analysis).
-
-### 8. Adaptive Zone Progression
-
-**Design**: Each zone has min/max question buffers (e.g., Technical: 3-5 questions).
-
-**Logic**:
-- User doing well (CONTINUE state) → advance at minimum
-- User struggling (DEEPEN/INTERVENE) → stay longer, up to maximum
-- Hit buffer → empathetic transition
-
-**Why**: Fair to all skill levels—doesn't penalize confused users or waste time for efficient ones.
 
 ---
 
